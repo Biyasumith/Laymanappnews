@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { signOut } from '@/src/services/supabase/auth.service';
 import { useAuth } from '@/src/store/auth.store';
@@ -10,23 +9,13 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const { savedArticles } = useSaved();
-  const router = useRouter();
 
   const email = session?.user?.email ?? '';
   const initials = email ? email[0].toUpperCase() : '?';
 
   async function handleLogout() {
-    Alert.alert('Log Out', 'Are you sure you want to log out?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Log Out',
-        style: 'destructive',
-        onPress: async () => {
-          await signOut();
-          router.replace('/(auth)/welcome');
-        },
-      },
-    ]);
+    await signOut();
+    // auth store detects session = null → auto redirects to welcome
   }
 
   if (!session) {
