@@ -5,6 +5,7 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -24,8 +25,26 @@ export default function ChatScreen() {
     ? `Title: ${params.articleTitle}\n\nContent: ${params.articleContent ?? 'No content available.'}`
     : undefined;
 
-  const { messages, inputText, setInputText, loading, error, sendUserMessage, clearChat } =
+  const { messages, inputText, setInputText, loading, error, sendUserMessage, sendText, clearChat } =
     useChatViewModel(articleContext);
+
+  const suggestedQuestions = params.articleTitle
+    ? [
+        'Summarize this article in simple terms',
+        'What are the key takeaways?',
+        'Why does this matter?',
+      ]
+    : [
+        'What is happening in tech today?',
+        'Explain startup funding in simple terms',
+        'What are the biggest business trends?',
+      ];
+
+  const showSuggestions = messages.length === 1;
+
+  function handleSuggestion(question: string) {
+    sendText(question);
+  }
 
   useEffect(() => {
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
@@ -63,6 +82,25 @@ export default function ChatScreen() {
         onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
       />
 
+      {showSuggestions && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.suggestions}
+        >
+          {suggestedQuestions.map((q) => (
+            <TouchableOpacity
+              key={q}
+              style={styles.suggestionChip}
+              onPress={() => handleSuggestion(q)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.suggestionText}>{q}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
+
       {error && (
         <View style={styles.errorBanner}>
           <Text style={styles.errorText}>{error}</Text>
@@ -94,6 +132,24 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 20, fontWeight: '800', color: '#111' },
   headerSub: { fontSize: 12, color: '#999', marginTop: 2, maxWidth: 260 },
   messageList: { paddingTop: 16, paddingBottom: 8 },
+  suggestions: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    gap: 8,
+  },
+  suggestionChip: {
+    backgroundColor: '#FFF',
+    borderWidth: 1.5,
+    borderColor: '#FF4500',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  suggestionText: {
+    color: '#FF4500',
+    fontSize: 13,
+    fontWeight: '600',
+  },
   errorBanner: {
     backgroundColor: '#FFF0EE',
     paddingHorizontal: 16,

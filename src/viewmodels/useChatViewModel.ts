@@ -21,6 +21,45 @@ export function useChatViewModel(articleContext?: string) {
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
 
+  const sendText = useCallback(async (text: string) => {
+    if (!text.trim() || loading) return;
+
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      role: 'user',
+      content: text.trim(),
+      createdAt: new Date().toISOString(),
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+    setInputText('');
+    setLoading(true);
+    setError(null);
+
+    try {
+      const history = messagesRef.current
+        .filter((m) => m.id !== 'welcome')
+        .concat(userMessage);
+
+      const reply = await sendMessage(history, articleContext);
+
+      const aiMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: reply,
+        createdAt: new Date().toISOString(),
+      };
+
+      setMessages((prev) => [...prev, aiMessage]);
+    } catch {
+      setError('Failed to get a response. Please try again.');
+      setMessages((prev) => prev.filter((m) => m.id !== userMessage.id));
+      setInputText(text.trim());
+    } finally {
+      setLoading(false);
+    }
+  }, [loading, articleContext]);
+
   const sendUserMessage = useCallback(async () => {
     const text = inputText.trim();
     if (!text || loading) return;
@@ -73,5 +112,5 @@ export function useChatViewModel(articleContext?: string) {
     ]);
   }, []);
 
-  return { messages, inputText, setInputText, loading, error, sendUserMessage, clearChat };
+  return { messages, inputText, setInputText, loading, error, sendUserMessage, sendText, clearChat };
 }
