@@ -25,10 +25,13 @@ function mapToArticle(item: any): Article {
   };
 }
 
-export async function fetchTopNews(page?: string): Promise<{ articles: Article[]; nextPage: string | null }> {
+export async function fetchTopNews(
+  page?: string,
+  category?: string,
+): Promise<{ articles: Article[]; nextPage: string | null }> {
   const params: Record<string, string> = {
     apikey: API_KEY,
-    category: 'technology,business',
+    category: category ?? 'technology,business',
     language: 'en',
   };
 

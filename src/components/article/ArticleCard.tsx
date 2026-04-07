@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Article } from '../../models/article.model';
 import { useSaved } from '../../store/saved.store';
@@ -43,7 +44,12 @@ export default function ArticleCard({ article }: Props) {
         {/* Bookmark button */}
         <TouchableOpacity
           style={styles.bookmarkBtn}
-          onPress={() => toggleSave(article)}
+          onPress={() => {
+            Haptics.impactAsync(
+              saved ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Medium,
+            );
+            toggleSave(article);
+          }}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <Ionicons

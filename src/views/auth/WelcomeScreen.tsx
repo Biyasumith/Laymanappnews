@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import SwipeButton from '../../components/SwipeButton';
 
 export default function WelcomeScreen() {
   const router = useRouter();
@@ -12,9 +13,7 @@ export default function WelcomeScreen() {
         <Text style={styles.tagline}>Business, Tech & Startup{'\n'}made simple.</Text>
       </View>
 
-      <TouchableOpacity style={styles.button} onPress={() => router.push('/(auth)/login')}>
-        <Text style={styles.buttonText}>Get Started</Text>
-      </TouchableOpacity>
+      <SwipeButton onSuccess={() => router.push('/(auth)/login')} />
     </LinearGradient>
   );
 }
@@ -42,16 +41,5 @@ const styles = StyleSheet.create({
     color: '#FFE0B2',
     textAlign: 'center',
     lineHeight: 28,
-  },
-  button: {
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 16,
-    borderRadius: 14,
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: '#FF4500',
-    fontSize: 17,
-    fontWeight: '700',
   },
 });

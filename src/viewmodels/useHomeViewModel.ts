@@ -2,6 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Article } from '../models/article.model';
 import { fetchTopNews } from '../services/news/news.service';
 
+export const CATEGORIES = [
+  { label: 'Top', value: 'technology,business' },
+  { label: 'Tech', value: 'technology' },
+  { label: 'Business', value: 'business' },
+  { label: 'Health', value: 'health' },
+  { label: 'Science', value: 'science' },
+  { label: 'Sports', value: 'sports' },
+] as const;
+
+export type Category = (typeof CATEGORIES)[number];
+
 export function useHomeViewModel() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
@@ -9,19 +20,20 @@ export function useHomeViewModel() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nextPage, setNextPage] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<Category>(CATEGORIES[0]);
 
   // Ref guard to prevent duplicate loadMore calls
   const loadingMoreRef = useRef(false);
 
   useEffect(() => {
-    loadNews();
-  }, []);
+    loadNews(selectedCategory.value);
+  }, [selectedCategory]);
 
-  async function loadNews() {
+  async function loadNews(category: string) {
     setLoading(true);
     setError(null);
     try {
-      const { articles, nextPage } = await fetchTopNews();
+      const { articles, nextPage } = await fetchTopNews(undefined, category);
       setArticles(articles);
       setNextPage(nextPage);
     } catch {
@@ -35,7 +47,7 @@ export function useHomeViewModel() {
     setRefreshing(true);
     setError(null);
     try {
-      const { articles, nextPage } = await fetchTopNews();
+      const { articles, nextPage } = await fetchTopNews(undefined, selectedCategory.value);
       setArticles(articles);
       setNextPage(nextPage);
     } catch {
@@ -43,7 +55,7 @@ export function useHomeViewModel() {
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [selectedCategory]);
 
   const loadMore = useCallback(async () => {
     // Use ref to prevent multiple simultaneous calls (FlatList fires onEndReached multiple times)
@@ -52,7 +64,7 @@ export function useHomeViewModel() {
     loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
-      const { articles: more, nextPage: newNext } = await fetchTopNews(nextPage);
+      const { articles: more, nextPage: newNext } = await fetchTopNews(nextPage, selectedCategory.value);
       setArticles((prev) => [...prev, ...more]);
       setNextPage(newNext);
     } catch {
@@ -61,7 +73,26 @@ export function useHomeViewModel() {
       setLoadingMore(false);
       loadingMoreRef.current = false;
     }
-  }, [nextPage]);
+  }, [nextPage, selectedCategory]);
 
-  return { articles, loading, refreshing, loadingMore, error, onRefresh, loadMore, retry: loadNews };
+  function selectCategory(category: Category) {
+    if (category.value === selectedCategory.value) return;
+    setSelectedCategory(category);
+    setNextPage(null);
+    setArticles([]);
+  }
+
+  return {
+    articles,
+    loading,
+    refreshing,
+    loadingMore,
+    error,
+    onRefresh,
+    loadMore,
+    retry: () => loadNews(selectedCategory.value),
+    selectedCategory,
+    selectCategory,
+    categories: CATEGORIES,
+  };
 }
